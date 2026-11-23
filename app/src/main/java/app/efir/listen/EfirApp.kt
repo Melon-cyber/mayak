@@ -16,7 +16,7 @@ class EfirApp : Application() {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val http: OkHttpClient by lazy {
         OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS)
-            .addInterceptor { chain -> chain.proceed(chain.request().newBuilder().header("User-Agent", "Efir/${BuildConfig.VERSION_NAME} (Android podcast player)").build()) }
+            .addInterceptor { chain -> chain.proceed(chain.request().newBuilder().header("User-Agent", "Mayak/${BuildConfig.VERSION_NAME} (Android podcast player)").build()) }
             .build()
     }
     val store by lazy { Store(this) }

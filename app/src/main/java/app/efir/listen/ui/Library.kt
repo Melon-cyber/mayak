@@ -80,7 +80,7 @@ import kotlinx.coroutines.withContext
         }
         if (books.isEmpty()) item {
             EmptyNote("Аудиокниги с телефона",
-                "Положи книгу в отдельную папку на телефоне (файлы mp3, m4b, m4a и другие) и выбери её здесь. Каждый файл станет главой, а Эфир запомнит, где ты остановился.",
+                "Положи книгу в отдельную папку на телефоне (файлы mp3, m4b, m4a и другие) и выбери её здесь. Каждый файл станет главой, а Маяк запомнит, где ты остановился.",
                 Icons.AutoMirrored.Rounded.MenuBook) { AddBookButton(model, filled = true) }
         }
         items(books.sortedByDescending { progress[it.key]?.updated ?: it.added }, key = { it.id }) { book ->
@@ -126,7 +126,7 @@ import kotlinx.coroutines.withContext
                 Box {
                     IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, "Ещё") }
                     DropdownMenu(menu, { menu = false }) {
-                        DropdownMenuItem(text = { Text("Убрать из Эфира") }, onClick = { menu = false; confirm = true })
+                        DropdownMenuItem(text = { Text("Убрать из Маяка") }, onClick = { menu = false; confirm = true })
                     }
                 }
             }
@@ -166,7 +166,7 @@ import kotlinx.coroutines.withContext
 
 @Composable private fun RemoveBookDialog(book: Book, close: () -> Unit, confirm: () -> Unit) {
     AlertDialog(onDismissRequest = close, title = { Text("Убрать «${book.title}»?") },
-        text = { Text("Книга пропадёт из Эфира вместе с отметкой, где ты остановился. Сами файлы останутся на телефоне.") },
+        text = { Text("Книга пропадёт из Маяка вместе с отметкой, где ты остановился. Сами файлы останутся на телефоне.") },
         confirmButton = { TextButton(onClick = confirm) { Text("Убрать") } },
         dismissButton = { TextButton(onClick = close) { Text("Отмена") } })
 }

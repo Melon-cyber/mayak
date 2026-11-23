@@ -122,7 +122,7 @@ import app.efir.listen.data.fraction
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
         item {
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 4.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Эфир", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f))
+                Text("Маяк", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f))
                 if (podcasts.isNotEmpty()) {
                     if (refreshing) CircularProgressIndicator(color = Accent, strokeWidth = 2.5.dp, modifier = Modifier.padding(12.dp).size(22.dp))
                     else IconButton(onClick = { model.refresh() }) { Icon(Icons.Rounded.Refresh, "Проверить новые выпуски") }
@@ -132,7 +132,7 @@ import app.efir.listen.data.fraction
                     DropdownMenu(menu, { menu = false }) {
                         DropdownMenuItem(text = { Text("Добавить по ссылке RSS") }, onClick = { menu = false; linkDialog = true })
                         DropdownMenuItem(text = { Text("Перенести подписки из файла (OPML)") }, onClick = { menu = false; importer.launch(arrayOf("*/*")) })
-                        if (podcasts.isNotEmpty()) DropdownMenuItem(text = { Text("Сохранить подписки в файл") }, onClick = { menu = false; exporter.launch("efir-podcasts.opml") })
+                        if (podcasts.isNotEmpty()) DropdownMenuItem(text = { Text("Сохранить подписки в файл") }, onClick = { menu = false; exporter.launch("mayak-podcasts.opml") })
                     }
                 }
             }

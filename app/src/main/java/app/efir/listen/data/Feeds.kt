@@ -165,7 +165,7 @@ object Opml {
 
     fun write(podcasts: List<Podcast>): String = buildString {
         appendLine("""<?xml version="1.0" encoding="UTF-8"?>""")
-        appendLine("""<opml version="2.0"><head><title>Подписки Эфира</title></head><body>""")
+        appendLine("""<opml version="2.0"><head><title>Подписки Маяка</title></head><body>""")
         podcasts.forEach { appendLine("""  <outline type="rss" text="${esc(it.title)}" title="${esc(it.title)}" xmlUrl="${esc(it.feedUrl)}" />""") }
         appendLine("</body></opml>")
     }
