@@ -52,7 +52,17 @@ data class Settings(
     val speed: Float = 1f,
     val skipSilence: Boolean = false,
     val lastRefresh: Long = 0,
-)
+    /** Each podcast's own settings, by feed address. */
+    val shows: Map<String, ShowSettings> = emptyMap(),
+    /** Download new episodes only over Wi-Fi. */
+    val wifiOnly: Boolean = true,
+    /** Delete downloads a day after they are heard. */
+    val autoDelete: Boolean = true,
+    /** Episodes already downloaded by themselves once, so a deleted one does not come back. */
+    val autoDone: List<String> = emptyList(),
+) {
+    fun show(feedUrl: String): ShowSettings = shows[feedUrl] ?: ShowSettings()
+}
 
 data class SearchResult(val title: String, val author: String, val artwork: String, val feedUrl: String)
 

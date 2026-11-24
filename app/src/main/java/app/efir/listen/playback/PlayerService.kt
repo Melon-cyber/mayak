@@ -92,7 +92,25 @@ class PlayerService : MediaSessionService() {
                     if (left <= 0) { player.pause(); player.volume = 1f; app.sleepUntil.value = 0 }
                 } else if (player.volume < 1f) player.volume = 1f
                 if (++tick % 5 == 0 && player.isPlaying) save()
+                skipEnding()
             }
+        }
+    }
+
+    /** With "skip the ending" set for the podcast, the episode ends that many seconds early and counts as heard. */
+    private fun skipEnding() {
+        if (!player.isPlaying) return
+        val item = player.currentMediaItem ?: return
+        val (key, _) = parseMediaId(item.mediaId)
+        if (!key.startsWith("ep:")) return
+        val feed = app.store.episode(key.removePrefix("ep:"))?.feedUrl ?: return
+        val skip = app.store.settings.value.show(feed).skipEnd * 1000L
+        val duration = player.duration.takeIf { it != C.TIME_UNSET && it > 0 } ?: return
+        if (skip <= 0 || duration < skip * 2) return
+        if (player.currentPosition >= duration - skip) {
+            finishCurrent()
+            player.pause()
+            if (app.sleepUntil.value == EfirApp.SLEEP_END_OF_ITEM) app.sleepUntil.value = 0
         }
     }
 

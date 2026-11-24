@@ -187,6 +187,7 @@ import kotlinx.coroutines.withContext
                 if (done.isNotEmpty()) Text("${done.size} ${plural(done.size, "выпуск", "выпуска", "выпусков")} · ${formatBytes(used)}", color = Muted, style = MaterialTheme.typography.bodyMedium)
             }
         }
+        item { DownloadOptions(model) }
         if (running.isEmpty() && done.isEmpty()) item {
             EmptyNote("Пока ничего не скачано", "Нажми на стрелку у выпуска, и он будет играть без интернета: в дороге, в самолёте, в метро.", Icons.Rounded.DownloadDone)
         }
@@ -197,5 +198,27 @@ import kotlinx.coroutines.withContext
             ModelEpisodeRow(model, episode, showPodcast = true, openPodcast = openPodcast)
             HorizontalDivider(color = Line, modifier = Modifier.padding(horizontal = 20.dp))
         }
+    }
+}
+
+/** Global download rules: Wi-Fi only and freeing space after listening. Auto-download itself is set per podcast. */
+@Composable private fun DownloadOptions(model: AppViewModel) {
+    val s by model.settings.collectAsStateWithLifecycle()
+    val auto = s.shows.values.count { it.autoDownload }
+    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)) {
+        listOf(
+            Triple("Скачивать только по Wi-Fi", "Автозагрузка не тратит мобильный интернет", s.wifiOnly) to { v: Boolean -> model.wifiOnly(v) },
+            Triple("Удалять прослушанные", "Через день после прослушивания, чтобы не занимать память", s.autoDelete) to { v: Boolean -> model.autoDelete(v) },
+        ).forEach { (text, change) ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+                    Text(text.first, style = MaterialTheme.typography.bodyLarge)
+                    Text(text.second, style = MaterialTheme.typography.bodySmall, color = Muted)
+                }
+                androidx.compose.material3.Switch(text.third, change)
+            }
+        }
+        Text(if (auto == 0) "Автозагрузка включается у каждого подкаста: кнопка настроек в его шапке." else "Автозагрузка включена у подкастов: $auto",
+            style = MaterialTheme.typography.bodySmall, color = Muted, modifier = Modifier.padding(top = 4.dp))
     }
 }

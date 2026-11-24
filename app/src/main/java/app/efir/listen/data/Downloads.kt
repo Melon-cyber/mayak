@@ -75,6 +75,13 @@ class Downloads(context: Context, private val http: OkHttpClient, private val st
         }
     }
 
+    /** Starts a download and waits for it; true when the file is on the phone. */
+    suspend fun startAndWait(episode: Episode): Boolean {
+        start(episode)
+        jobs[episode.id]?.join()
+        return file(episode.id) != null
+    }
+
     fun cancel(id: String) { jobs.remove(id)?.cancel(); mActive.update { it - id } }
 
     fun delete(id: String) {

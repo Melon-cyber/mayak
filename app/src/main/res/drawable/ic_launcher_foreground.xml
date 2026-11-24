@@ -1,15 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Efir mark: a microphone dot with two broadcast arcs on each side. 108dp adaptive canvas, safe zone 66dp. -->
+<!-- Mayak: the letter M with headphones over it — podcasts and audiobooks.
+     Drawn on a 108-unit square and scaled into the visible middle of the 108dp adaptive canvas. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFB547" android:pathData="M54,46m-8,0a8,8 0,1 1,16 0a8,8 0,1 1,-16 0" />
-    <path android:fillColor="#FFB547" android:pathData="M51,56h6v16h-6z" />
-    <path android:strokeColor="#FFB547" android:strokeWidth="4.5" android:strokeLineCap="round" android:fillColor="#00000000"
-        android:pathData="M40,34A18,18 0,0 0,40 58" />
-    <path android:strokeColor="#FFB547" android:strokeWidth="4.5" android:strokeLineCap="round" android:fillColor="#00000000"
-        android:pathData="M68,34A18,18 0,0 1,68 58" />
-    <path android:strokeColor="#FF8A5B" android:strokeWidth="4.5" android:strokeLineCap="round" android:fillColor="#00000000"
-        android:pathData="M32,27A28,28 0,0 0,32 65" />
-    <path android:strokeColor="#FF8A5B" android:strokeWidth="4.5" android:strokeLineCap="round" android:fillColor="#00000000"
-        android:pathData="M76,27A28,28 0,0 1,76 65" />
+    <group android:scaleX="0.62" android:scaleY="0.62" android:translateX="20.52" android:translateY="20.52">
+        <path android:pathData="M24,58A30,30 0 0 1 84,58"
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFF8A5B"
+            android:strokeWidth="6"
+            android:strokeLineCap="round" />
+        <path android:pathData="M32,80V52L54,70L76,52V80"
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFB547"
+            android:strokeWidth="8"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path android:pathData="M24.0,58.0h2.0a6.0,6.0 0,0 1,6.0,6.0v12.0a6.0,6.0 0,0 1,-6.0,6.0h-2.0a6.0,6.0 0,0 1,-6.0,-6.0v-12.0a6.0,6.0 0,0 1,6.0,-6.0z"
+            android:fillColor="#FFFFB547" />
+        <path android:pathData="M82.0,58.0h2.0a6.0,6.0 0,0 1,6.0,6.0v12.0a6.0,6.0 0,0 1,-6.0,6.0h-2.0a6.0,6.0 0,0 1,-6.0,-6.0v-12.0a6.0,6.0 0,0 1,6.0,-6.0z"
+            android:fillColor="#FFFFB547" />
+    </group>
 </vector>

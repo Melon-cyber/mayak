@@ -14,8 +14,8 @@ android {
         applicationId = "app.efir.listen"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 4
+        versionName = "0.2.1"
     }
     // One signing key for every build, so updates install over the app with its data.
     // keystore.properties (not in Git) points to the key; without it the standard debug key of this computer is used.
@@ -64,4 +64,5 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("com.google.code.gson:gson:2.13.2")
+    implementation("androidx.work:work-runtime-ktx:2.10.1")
 }

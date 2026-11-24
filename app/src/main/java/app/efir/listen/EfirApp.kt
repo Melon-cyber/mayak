@@ -1,7 +1,9 @@
 package app.efir.listen
 
 import android.app.Application
+import app.efir.listen.data.AutoDownload
 import app.efir.listen.data.Downloads
+import kotlinx.coroutines.launch
 import app.efir.listen.data.Feeds
 import app.efir.listen.data.Store
 import kotlinx.coroutines.CoroutineScope
@@ -24,6 +26,12 @@ class EfirApp : Application() {
     val downloads by lazy { Downloads(this, http, store, scope) }
     /** Sleep timer shared by the screen and the player: 0 = off, [SLEEP_END_OF_ITEM] = after this episode or chapter, else the time to stop. */
     val sleepUntil = MutableStateFlow(0L)
+
+    override fun onCreate() {
+        super.onCreate()
+        AutoDownload.schedule(this, store.settings.value.wifiOnly)
+        scope.launch { runCatching { AutoDownload.cleanUp(this@EfirApp) } }
+    }
 
     companion object { const val SLEEP_END_OF_ITEM = -1L }
 }

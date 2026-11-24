@@ -1,5 +1,7 @@
 package app.efir.listen
 
+import app.efir.listen.data.AutoDownload
+import app.efir.listen.data.ShowSettings
 import android.app.Application
 import android.content.ComponentName
 import android.net.Uri
@@ -191,6 +193,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }.awaitAll().count { it }
             store.settings { it.copy(lastRefresh = System.currentTimeMillis()) }
             mRefreshing.value = false
+            // New episodes of auto-download podcasts start coming right away (on Wi-Fi, if so chosen).
+            app.scope.launch { runCatching { AutoDownload.download(app) } }
             if (!quiet) {
                 val added = (episodes.value.values.sumOf { it.size } - before).coerceAtLeast(0)
                 message(when {
@@ -242,7 +246,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (p.currentMediaItem?.mediaId == episode.key) { if (!p.isPlaying) { p.prepare(); p.play() }; return@withPlayer }
         keepCurrentPlace(p)
         val saved = progress.value[episode.key]
-        val start = if (saved == null || saved.finished) 0 else (saved.positionMs - 3_000).coerceAtLeast(0)
+        val skip = store.settings.value.show(episode.feedUrl).skipStart * 1000L
+        // A new start goes past the podcast's intro; a resumed one starts where it stopped.
+        val start = (if (saved == null || saved.finished) 0 else (saved.positionMs - 3_000).coerceAtLeast(0)).coerceAtLeast(skip)
         p.setMediaItem(episodeItem(episode, store.podcast(episode.feedUrl), app.downloads.file(episode.id)), start)
         p.prepare(); p.play()
     }
@@ -270,6 +276,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun speed(value: Float) = store.settings { it.copy(speed = value) }
     fun skipSilence(on: Boolean) = store.settings { it.copy(skipSilence = on) }
+    fun showSettings(feedUrl: String, value: ShowSettings) {
+        store.settings { it.copy(shows = it.shows + (feedUrl to value)) }
+        if (value.autoDownload) app.scope.launch { runCatching { AutoDownload.download(app) } }
+    }
+    fun wifiOnly(on: Boolean) { store.settings { it.copy(wifiOnly = on) }; AutoDownload.schedule(app, on) }
+    fun autoDelete(on: Boolean) = store.settings { it.copy(autoDelete = on) }
     fun sleep(minutes: Int) {
         app.sleepUntil.value = when {
             minutes == 0 -> 0

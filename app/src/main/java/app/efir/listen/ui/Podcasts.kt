@@ -1,5 +1,6 @@
 package app.efir.listen.ui
 
+import androidx.compose.material.icons.rounded.Tune
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -276,7 +277,10 @@ private data class Quad(val art: String, val title: String, val share: Float, va
     var aboutOpen by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(false) }
+    val settings by model.settings.collectAsStateWithLifecycle()
     if (podcast == null) { LaunchedEffect(Unit) { back() }; return }
+    if (showSettings) ShowSettingsDialog(podcast, settings.show(feedUrl), close = { showSettings = false }) { showSettings = false; model.showSettings(feedUrl, it) }
     val all = episodes[feedUrl].orEmpty()
     val shown = if (onlyNew) all.filter { progress[it.key]?.finished != true } else all
 
@@ -290,9 +294,13 @@ private data class Quad(val art: String, val title: String, val share: Float, va
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Назад") }
                 Spacer(Modifier.weight(1f))
+                IconButton(onClick = { showSettings = true }) {
+                    Icon(Icons.Rounded.Tune, "Настройки подкаста", tint = if (settings.show(feedUrl).let { it.autoDownload || it.skipStart > 0 || it.skipEnd > 0 }) Accent else SoftWhite)
+                }
                 Box {
                     IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, "Ещё") }
                     DropdownMenu(menu, { menu = false }) {
+                        DropdownMenuItem(text = { Text("Настройки подкаста") }, onClick = { menu = false; showSettings = true })
                         DropdownMenuItem(text = { Text("Проверить новые выпуски") }, onClick = { menu = false; model.refresh() })
                         DropdownMenuItem(text = { Text("Отписаться") }, onClick = { menu = false; confirm = true })
                     }
