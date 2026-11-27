@@ -22,7 +22,6 @@ import app.efir.listen.playback.PlayerService
 import app.efir.listen.playback.chapterItems
 import app.efir.listen.playback.episodeItem
 import app.efir.listen.playback.parseMediaId
-import com.google.common.util.concurrent.MoreExecutors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -40,6 +39,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import androidx.core.content.ContextCompat
+import app.efir.listen.playback.lastHeard
 
 /** What is playing, as the screen shows it. */
 data class NowPlaying(
@@ -125,7 +126,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     init {
         val token = SessionToken(app, ComponentName(app, PlayerService::class.java))
         val future = MediaController.Builder(app, token).buildAsync()
-        future.addListener({ controller = runCatching { future.get() }.getOrNull() }, MoreExecutors.directExecutor())
+        future.addListener({ controller = runCatching { future.get() }.getOrNull(); tryResume() }, ContextCompat.getMainExecutor(app))
         viewModelScope.launch { while (isActive) { sync(); delay(500) } }
         // New episodes appear by themselves at most once an hour.
         if (System.currentTimeMillis() - settings.value.lastRefresh > 60 * 60 * 1000) refresh(quiet = true)
@@ -262,6 +263,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val start = if (chapter == null && saved != null && !saved.finished) (saved.positionMs - 3_000).coerceAtLeast(0) else 0
         p.setMediaItems(chapterItems(book), index, start)
         p.prepare(); p.play()
+    }
+
+    private var resumeWanted = false
+    /** The widget's ▶: whatever was heard last plays on from where it stopped, once the player is ready. */
+    fun resumeLast() { resumeWanted = true; tryResume() }
+    private fun tryResume() {
+        val p = controller ?: return
+        if (!resumeWanted) return
+        resumeWanted = false
+        if (p.currentMediaItem != null) { if (!p.isPlaying) { p.prepare(); p.play() }; return }
+        val last = store.lastHeard() ?: run { message("Пока нечего продолжать"); return }
+        last.episode?.let { play(it) } ?: last.book?.let { play(it) }
     }
 
     fun togglePlay() = withPlayer { p ->

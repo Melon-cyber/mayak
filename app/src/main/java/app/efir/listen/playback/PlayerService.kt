@@ -58,6 +58,7 @@ class PlayerService : MediaSessionService() {
             })
             .apply { open?.let(::setSessionActivity) }
             .build()
+        Companion.player = player
 
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -65,6 +66,7 @@ class PlayerService : MediaSessionService() {
                     if (app.sleepUntil.value == EfirApp.SLEEP_END_OF_ITEM) { player.pause(); app.sleepUntil.value = 0 }
                 }
                 save()
+                widget()
             }
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_ENDED) {
@@ -72,7 +74,7 @@ class PlayerService : MediaSessionService() {
                     if (app.sleepUntil.value == EfirApp.SLEEP_END_OF_ITEM) app.sleepUntil.value = 0
                 }
             }
-            override fun onIsPlayingChanged(isPlaying: Boolean) { if (!isPlaying) save() }
+            override fun onIsPlayingChanged(isPlaying: Boolean) { if (!isPlaying) save(); widget() }
         })
         scope.launch {
             app.store.settings.collect { s ->
@@ -92,6 +94,7 @@ class PlayerService : MediaSessionService() {
                     if (left <= 0) { player.pause(); player.volume = 1f; app.sleepUntil.value = 0 }
                 } else if (player.volume < 1f) player.volume = 1f
                 if (++tick % 5 == 0 && player.isPlaying) save()
+                if (tick % 30 == 0 && player.isPlaying) widget()
                 skipEnding()
             }
         }
@@ -134,6 +137,8 @@ class PlayerService : MediaSessionService() {
         app.store.saveProgress(key, Progress(0, duration, finished = true, chapter = if (key.startsWith("book:")) 0 else chapter))
     }
 
+    private fun widget() { runCatching { ContinueWidget.refresh(this) } }
+
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
     override fun onTaskRemoved(rootIntent: Intent?) {
@@ -145,6 +150,14 @@ class PlayerService : MediaSessionService() {
         scope.cancel()
         session?.run { player.release(); release() }
         session = null
+        Companion.player = null
+        widget()
         super.onDestroy()
+    }
+
+    companion object {
+        /** The running player, for the widget's play and pause; null while the service is not running. */
+        @Volatile var player: Player? = null
+            private set
     }
 }

@@ -24,6 +24,11 @@ class MainActivity : ComponentActivity() {
     }
     /** A podcast link shared from a browser or another app subscribes to it. */
     private fun handle(intent: Intent?) {
+        if (intent?.action == ACTION_RESUME) { model.resumeLast(); return }
         if (intent?.action == Intent.ACTION_SEND && intent.type == "text/plain") intent.getStringExtra(Intent.EXTRA_TEXT)?.let(model::receiveShared)
+    }
+    companion object {
+        /** The widget's ▶: continue what was heard last. */
+        const val ACTION_RESUME = "app.efir.listen.RESUME"
     }
 }
